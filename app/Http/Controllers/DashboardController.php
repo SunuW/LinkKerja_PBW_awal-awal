@@ -31,7 +31,12 @@ class DashboardController extends Controller
             ->latest()
             ->take(3)
             ->get();
+
+            $riwayat = Auth::user()->riwayatPencarian()->latest()->take(5)->get();
+
  
-        return view('pencari.beranda', ['rekomendasi' => $rekomendasi]);
+        return view('pencari.beranda', [
+            'rekomendasi' => $rekomendasi,
+            'riwayat' => $riwayat,]);
     }
 }

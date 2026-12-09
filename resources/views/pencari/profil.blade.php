@@ -45,7 +45,7 @@
                 <div class="field"><label>Tahun mulai</label><input name="tahun_mulai" placeholder="2023" required></div>
                 <div class="field"><label>Tahun selesai (kosongkan jika masih berjalan)</label><input name="tahun_selesai" placeholder="2027"></div>
             </div>
-            <button type="submit" class="btn btn-outline">+ Tambah riwayat</button>
+            <button type="submit" class="btn btn-primary">Tambah riwayat</button>
         </form>
     </div>
  
@@ -62,7 +62,7 @@
             @csrf
             <input type="hidden" name="jenis" value="lainnya">
             <input type="file" name="dokumen" accept=".pdf,.jpg,.jpeg" required>
-            <button type="submit" class="btn btn-outline" style="margin-top:8px;">+ Unggah dokumen</button>
+            <button type="submit" class="btn btn-primary" style="margin-top:8px;">Unggah dokumen</button>
         </form>
     </div>
 @endsection

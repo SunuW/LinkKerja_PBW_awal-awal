@@ -30,6 +30,7 @@ class Lowongan extends Model
             ->when($data['kata_kunci'] ?? null, fn ($q, $kk) => $q->where(function ($q2) use ($kk) {
                 $q2->where('judul_posisi', 'like', "%{$kk}%")->orWhere('lokasi', 'like', "%{$kk}%");
             }))
+            ->when($data['lokasi'] ?? null, fn ($q, $l) => $q->where('lokasi', 'like', "%{$l}%"))
             ->when($data['bidang'] ?? null, fn ($q, $b) => $q->where('bidang', $b));
     }
 }

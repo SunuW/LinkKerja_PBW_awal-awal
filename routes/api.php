@@ -1,56 +1,26 @@
 <?php
 
-use App\Models\Lowongan;
-use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
+use App\Http\Controllers\Api\AuthApiController;
+use App\Http\Controllers\Api\LowonganApiController;
 use Illuminate\Support\Facades\Route;
 
 // Cek status API
-Route::get('/status', function () {
-    return response()->json([
-        'status' => 'ok',
-        'aplikasi' => 'LinkKerja API',
-    ]);
-});
+Route::get('/status', [AuthApiController::class, 'status']);
 
-// Login API (mengembalikan token Sanctum)
-Route::post('/login', function (Request $request) {
-    $request->validate([
-        'email' => ['required', 'email'],
-        'password' => ['required'],
-    ]);
+// Autentikasi token (Sanctum), dibatasi 5 percobaan per menit per IP
+Route::post('/login', [AuthApiController::class, 'login'])->middleware('throttle:5,1');
 
-    $user = User::where('email', $request->email)->first();
+// Lowongan: baca (publik)
+Route::get('/lowongan', [LowonganApiController::class, 'index']);
+Route::get('/lowongan/{lowongan}', [LowonganApiController::class, 'show']);
 
-    if (! $user || ! Hash::check($request->password, $user->password)) {
-        return response()->json(['message' => 'Kredensial tidak valid.'], 401);
-    }
+// Butuh token Sanctum
+Route::middleware(['auth:sanctum'])->group(function () {
+    Route::get('/me', [AuthApiController::class, 'me']);
+    Route::post('/logout', [AuthApiController::class, 'logout']);
 
-    $token = $user->createToken('praktikum-token')->plainTextToken;
-
-    return response()->json([
-        'token' => $token,
-        'user' => $user->only(['id', 'name', 'email', 'role']),
-    ]);
-});
-
-// Daftar & Detail Lowongan (Publik)
-Route::get('/lowongan', function (Request $request) {
-    $data = Lowongan::where('status', 'aktif')
-        ->filter($request->only('kata_kunci', 'bidang'))
-        ->with('perusahaan:id_perusahaan,nama_perusahaan,lokasi')
-        ->latest()
-        ->get();
-
-    return response()->json($data);
-});
-
-Route::get('/lowongan/{lowongan}', function (Lowongan $lowongan) {
-    return response()->json($lowongan->load('perusahaan'));
-});
-
-// Profil User Terautentikasi (Sanctum)
-Route::middleware('auth:sanctum')->get('/me', function (Request $request) {
-    return response()->json($request->user());
+    // Lowongan: tulis (hanya perekrut pemilik; dicek LowonganRequest dan LowonganPolicy)
+    Route::post('/lowongan', [LowonganApiController::class, 'store']);
+    Route::put('/lowongan/{lowongan}', [LowonganApiController::class, 'update']);
+    Route::delete('/lowongan/{lowongan}', [LowonganApiController::class, 'destroy']);
 });

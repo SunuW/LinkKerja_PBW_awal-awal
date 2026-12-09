@@ -6,6 +6,7 @@ use App\Models\Lamaran;
 use App\Models\Lowongan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
  
 class LamaranController extends Controller
 {
@@ -14,8 +15,10 @@ class LamaranController extends Controller
     // Melamar Pekerjaan (UC-04)
     public function store(Request $request, Lowongan $lowongan)
     {
+        Gate::authorize('create', [Lamaran::class, $lowongan]);
+
         $request->validate([
-            'dokumen' => ['required', 'file', 'mimes:pdf,jpg,jpeg', 'max:2048'],
+            'dokumen' => ['required', 'file', 'mimes:pdf,jpg,jpeg', 'extensions:pdf,jpg,jpeg', 'max:2048'],
         ], [
             'dokumen.mimes' => 'Unggah file dalam bentuk PDF atau JPG.',
         ]);
@@ -30,7 +33,7 @@ class LamaranController extends Controller
             return back()->with('gagal', 'Anda sudah pernah melamar posisi ini.');
         }
  
-        $path = $request->file('dokumen')->store('dokumen-lamaran', 'public');
+        $path = $request->file('dokumen')->store('dokumen-lamaran', 'local');
         $dokumen = $profil->dokumen()->create([
             'jenis' => 'cv',
             'nama_file' => $request->file('dokumen')->getClientOriginalName(),
@@ -83,10 +86,7 @@ class LamaranController extends Controller
     {
         $request->validate(['status' => ['required', 'in:ditinjau,diterima,ditolak']]);
  
-        abort_unless(
-            $lamaran->lowongan->id_perusahaan === Auth::user()->perusahaan->id_perusahaan,
-            403
-        );
+        Gate::authorize('updateStatus', $lamaran);
  
         $lamaran->update(['status' => $request->status]);
  

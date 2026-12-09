@@ -1,58 +1,113 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# LinkKerja
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Platform yang menghubungkan **pencari kerja** dengan **perekrut**, dibangun dengan **Laravel 13** untuk mata kuliah Pemrograman Berbasis Web (Politeknik Negeri Madiun, TRPL 2B). Dirancang dari dokumen SKPL dan DPPL kelompok MacOS.
 
-## About Laravel
+| Peran dalam tim | Nama |
+|---|---|
+| Project Manager | Nabil Sunu Widyadhana |
+| Frontend | Lathifah Widya Zahra |
+| Backend | Sandya Yudha |
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Pencari kerja:** cari lowongan dengan filter, rekomendasi di beranda, melamar dengan unggah dokumen (PDF/JPG), memantau status lamaran, mengelola profil, riwayat pendidikan, dan dokumen.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Perekrut:** profil perusahaan, CRUD lowongan (publikasi, ubah, nonaktifkan, hapus), melihat kandidat dengan filter, menerima/menolak lamaran, membuka dokumen pelamar.
 
-## Learning Laravel
+**REST API (JSON, token Sanctum):** lihat bagian [REST API](#rest-api).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Paket autentikasi (enam fungsi)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| # | Fungsi | Implementasi |
+|---|---|---|
+| 1 | Registrasi pengguna | `AuthController@register`: validasi, kata sandi di-hash (bcrypt), aturan kata sandi kuat (min. 10 karakter, huruf besar-kecil, angka); pendaftaran perekrut butuh kode undangan (`KODE_PEREKRUT`) |
+| 2 | Masuk dan keluar | `AuthController@login/logout`: session diregenerasi saat masuk, dihapus saat keluar, pesan galat tidak membocorkan email terdaftar |
+| 3 | Atur ulang kata sandi | `PasswordResetController`: tautan ke email, berlaku 30 menit, sekali pakai, respons seragam agar email tidak bisa ditebak |
+| 4 | Verifikasi email | `EmailVerificationController` + middleware `verified`: akses penuh baru diberikan setelah tautan bertanda tangan di email dibuka |
+| 5 | Pembatasan percobaan | 5 kali gagal masuk per kombinasi email dan IP mengunci akun 60 detik; `throttle` pada login, registrasi, atur ulang, kirim ulang verifikasi, dan login API |
+| 6 | Pemeriksaan kewenangan | Middleware `role`, Gate (`kelola-lowongan`, `melamar`), dan Policy (`LowonganPolicy`, `LamaranPolicy`, `DokumenPolicy`) |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Akun uji (hasil seeder, sudah terverifikasi)
 
-## Agentic Development
+| Peran | Email | Kata sandi |
+|---|---|---|
+| Perekrut (admin) | `admin@linkkerja.test` | `password123` |
+| Pencari kerja (user) | `user@linkkerja.test` | `password123` |
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Menjalankan di komputer sendiri
+
+Kebutuhan: PHP 8.4.1 atau lebih baru (disyaratkan `composer.lock`), Composer, MySQL/MariaDB.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env          # Windows: copy .env.example .env
+php artisan key:generate
+# isi DB_* dan KODE_PEREKRUT di .env, lalu:
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Email (verifikasi dan atur ulang kata sandi) memakai `MAIL_MAILER=log` secara bawaan: isi email, termasuk tautannya, ditulis ke `storage/logs/laravel.log`. Untuk server publik, isi pengaturan SMTP di `.env`.
 
-## Contributing
+Akun lama di database yang belum terverifikasi: jalankan `php artisan db:seed` (akun seeder otomatis terverifikasi).
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Pengujian otomatis
 
-## Code of Conduct
+```bash
+php artisan test
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+47 tes (231 asersi) mencakup keenam fungsi autentikasi, otorisasi, REST API, dan pengamanan. Tes memakai SQLite di memori sehingga tidak menyentuh database `.env` Anda.
 
-## Security Vulnerabilities
+## REST API
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Basis URL: `/api`. Format respons JSON.
 
-## License
+| Metode | Endpoint | Akses | Keterangan |
+|---|---|---|---|
+| GET | `/api/status` | publik | cek API |
+| POST | `/api/login` | publik, 5/menit | mengembalikan token Sanctum |
+| GET | `/api/lowongan` | publik | daftar lowongan aktif, paginasi, filter `kata_kunci`, `lokasi`, `bidang` |
+| GET | `/api/lowongan/{id}` | publik | detail lowongan aktif |
+| GET | `/api/me` | token | profil pengguna |
+| POST | `/api/logout` | token | mencabut token |
+| POST | `/api/lowongan` | token perekrut | buat lowongan (201) |
+| PUT | `/api/lowongan/{id}` | token perekrut pemilik | ubah lowongan |
+| DELETE | `/api/lowongan/{id}` | token perekrut pemilik | hapus lowongan |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+curl -X POST http://localhost:8000/api/login -H "Accept: application/json" \
+  -d "email=admin@linkkerja.test" -d "password=password123"
+
+curl http://localhost:8000/api/lowongan?lokasi=Madiun -H "Accept: application/json"
+
+curl -X POST http://localhost:8000/api/lowongan -H "Accept: application/json" \
+  -H "Authorization: Bearer <TOKEN>" \
+  -d "judul_posisi=Data Analyst" -d "bidang=Teknologi Informasi" -d "lokasi=Madiun" \
+  -d "tipe_kerja=magang" -d "deskripsi=Mengolah data" -d "kriteria=Paham SQL"
+```
+
+Kesalahan validasi menghasilkan `422` dengan daftar galat per kolom; tanpa token `401`; bukan pemilik `403`.
+
+## Keamanan
+
+- Header: `Content-Security-Policy` (tanpa JavaScript inline), `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store` pada halaman setelah login (`SecurityHeaders`).
+- Dokumen unggahan disimpan di disk privat (`storage/app/private`) dan hanya dibuka lewat `DokumenController` setelah lolos `DokumenPolicy`.
+- Unggahan dibatasi PDF/JPG maksimal 2 MB, divalidasi dari isi file dan ekstensinya.
+- Query lewat Eloquent (parameter terikat), keluaran Blade di-escape, semua formulir memakai token CSRF.
+- Rincian dan pemetaan OWASP ada di dokumen Analisa Keamanan.
+
+## Struktur singkat
+
+```
+app/Http/Controllers      Auth, PasswordReset, EmailVerification, Dashboard, Lowongan, Lamaran, Profil, Dokumen, Api/*
+app/Http/Middleware       EnsureUserHasRole, SecurityHeaders
+app/Http/Requests         LowonganRequest (dipakai web dan API)
+app/Http/Resources        LowonganResource (format JSON)
+app/Policies              LowonganPolicy, LamaranPolicy, DokumenPolicy
+app/Models                User, Lowongan, Lamaran, Perusahaan, ProfilPencariKerja, Dokumen, ...
+routes/web.php, api.php   route aplikasi dan REST API
+resources/views           Blade: auth, perekrut, pencari, emails
+tests/Feature             Autentikasi, Otorisasi, Api, Keamanan
+```

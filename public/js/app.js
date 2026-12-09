@@ -15,3 +15,23 @@ document.querySelectorAll('input[type="file"][accept]').forEach((input) => {
     }
   });
 });
+
+// ---- Pengganti atribut onclick/onsubmit/onchange di HTML ----
+// Diperlukan karena Content-Security-Policy melarang JavaScript inline (script-src 'self').
+document.addEventListener('submit', (e) => {
+  const pesan = e.target.dataset ? e.target.dataset.confirm : null;
+  if (pesan && !window.confirm(pesan)) e.preventDefault();
+});
+
+function tampilkanSesuaiPilihan(el) {
+  const target = document.getElementById(el.dataset.toggleTarget);
+  if (target) target.style.display = el.value === el.dataset.toggleValue ? 'block' : 'none';
+}
+
+document.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.matches('[data-autosubmit]') && el.form) el.form.submit();
+  if (el.matches('[data-toggle-target]')) tampilkanSesuaiPilihan(el);
+});
+
+document.querySelectorAll('[data-toggle-target]').forEach(tampilkanSesuaiPilihan);

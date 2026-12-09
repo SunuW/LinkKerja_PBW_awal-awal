@@ -76,16 +76,18 @@ class ProfilController extends Controller
     public function unggahDokumen(Request $request)
     {
         $request->validate([
-            'dokumen' => ['required', 'file', 'mimes:pdf,jpg,jpeg', 'max:2048'],
+            'jenis' => ['required', 'in:cv,sertifikat,portofolio,lainnya'],
+            'dokumen' => ['required', 'file', 'mimes:pdf,jpg,jpeg', 'extensions:pdf,jpg,jpeg', 'max:2048'],
         ], [
             'dokumen.mimes' => 'Unggah file dalam bentuk PDF atau JPG.',
+            'dokumen.extensions' => 'Unggah file dalam bentuk PDF atau JPG.',
         ]);
  
-        $path = $request->file('dokumen')->store('dokumen-profil', 'public');
+        $path = $request->file('dokumen')->store('dokumen-profil', 'local');
  
         Auth::user()->profilPencariKerja->dokumen()->create([
-            'jenis' => $request->input('jenis', 'lainnya'),
-            'nama_file' => $request->file('dokumen')->getClientOriginalName(),
+            'jenis' => $request->jenis,
+            'nama_file' => mb_substr($request->file('dokumen')->getClientOriginalName(), 0, 200),
             'path_file' => $path,
         ]);
  

@@ -8,7 +8,7 @@
         <form method="GET" action="{{ route('perekrut.kandidat.index') }}" class="grid-2">
             <div class="field" style="margin:0;">
                 <label>Filter berdasarkan lowongan</label>
-                <select name="id_lowongan" onchange="this.form.submit()">
+                <select name="id_lowongan" data-autosubmit>
                     <option value="">Semua lowongan</option>
                     @foreach ($daftarLowongan as $l)
                         <option value="{{ $l->id_lowongan }}" {{ request('id_lowongan') == $l->id_lowongan ? 'selected' : '' }}>{{ $l->judul_posisi }}</option>
@@ -17,7 +17,7 @@
             </div>
             <div class="field" style="margin:0;">
                 <label>Filter status</label>
-                <select name="status" onchange="this.form.submit()">
+                <select name="status" data-autosubmit>
                     <option value="">Semua status</option>
                     @foreach (['terkirim' => 'Terkirim', 'ditinjau' => 'Ditinjau', 'diterima' => 'Diterima', 'ditolak' => 'Ditolak'] as $value => $label)
                         <option value="{{ $value }}" {{ request('status') === $value ? 'selected' : '' }}>{{ $label }}</option>
@@ -40,7 +40,7 @@
                 <div style="display:flex; gap:8px; align-items:center;">
                     <span class="badge badge-{{ $k->status }}">{{ ucfirst($k->status) }}</span>
                     @if ($k->dokumen)
-                        <a href="{{ asset('storage/' . $k->dokumen->path_file) }}" target="_blank" class="btn btn-outline">Lihat Dokumen</a>
+                        <a href="{{ route('dokumen.unduh', $k->dokumen) }}" target="_blank" rel="noopener" class="btn btn-outline">Lihat Dokumen</a>
                     @endif
                     <form method="POST" action="{{ route('perekrut.kandidat.updateStatus', $k) }}" style="display:inline;">
                         @csrf @method('PATCH')

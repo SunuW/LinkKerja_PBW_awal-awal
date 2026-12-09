@@ -21,7 +21,7 @@
                         @csrf @method('PATCH')
                         <button type="submit" class="btn btn-outline">{{ $l->status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                     </form>
-                    <form method="POST" action="{{ route('perekrut.lowongan.destroy', $l) }}" style="display:inline;" onsubmit="return confirm('Hapus lowongan ini?')">
+                    <form method="POST" action="{{ route('perekrut.lowongan.destroy', $l) }}" style="display:inline;" data-confirm="Hapus lowongan ini?">
                         @csrf @method('DELETE')
                         <button type="submit" class="btn btn-danger">Hapus</button>
                     </form>

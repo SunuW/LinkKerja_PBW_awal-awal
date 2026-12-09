@@ -14,11 +14,12 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // 1. Akun Uji Admin (Perekrut)
-        $admin = User::firstOrCreate(
+        $admin = User::updateOrCreate(
             ['email' => 'admin@linkkerja.test'],
             [
                 'name' => 'Admin Pengelola LinkKerja',
                 'password' => Hash::make('password123'),
+                'email_verified_at' => now(),
                 'role' => 'perekrut',
             ]
         );
@@ -49,11 +50,12 @@ class DatabaseSeeder extends Seeder
         );
 
         // 2. Akun Uji User (Pencari Kerja)
-        $user = User::firstOrCreate(
+        $user = User::updateOrCreate(
             ['email' => 'user@linkkerja.test'],
             [
                 'name' => 'User Pelamar Dummy',
                 'password' => Hash::make('password123'),
+                'email_verified_at' => now(),
                 'role' => 'pencari_kerja',
             ]
         );

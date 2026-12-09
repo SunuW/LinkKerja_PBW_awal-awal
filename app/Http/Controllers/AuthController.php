@@ -114,7 +114,10 @@ class AuthController extends Controller
 
     private function halamanUtama()
     {
-        return Auth::user()->isPerekrut()
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        return $user->isPerekrut()
             ? redirect()->route('perekrut.dashboard')
             : redirect()->route('pencari.beranda');
     }
